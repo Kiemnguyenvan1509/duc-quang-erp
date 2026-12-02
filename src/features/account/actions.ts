@@ -1,7 +1,10 @@
 "use server";
 
 import { createClient as createPlainClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
+import { LAST_SEEN_COOKIE } from "@/lib/auth/idle";
 import { parseForm, type ActionState } from "@/lib/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,5 +31,9 @@ export async function changeOwnPassword(_: ActionState, formData: FormData): Pro
 
   const { error } = await supabase.auth.updateUser({ password: data.next });
   if (error) return { error: error.message.includes("weak") ? "Mật khẩu quá yếu, hãy dùng chữ hoa, chữ thường và số" : error.message };
-  return { ok: true, message: "Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới." };
+
+  // Đăng xuất MỌI thiết bị (kể cả máy này) → đăng nhập lại bằng mật khẩu mới.
+  await supabase.auth.signOut({ scope: "global" });
+  (await cookies()).delete(LAST_SEEN_COOKIE);
+  redirect("/login?ly-do=doi-mat-khau");
 }

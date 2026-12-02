@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { LAST_SEEN_COOKIE } from "@/lib/auth/idle";
 import { appOrigin } from "@/features/settings";
 import { isInternalPath } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +37,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   // Không redirect() ngay trong server action: cookie phiên vừa tạo + chuỗi chuyển hướng (/ → /tong-quan)
   // làm Next trả phản hồi trình duyệt không đọc được ("An unexpected response was received from the server").
   // Trả đích về cho form, trình duyệt tải hẳn trang mới với cookie đã lưu. Chỉ cho phép đường dẫn nội bộ.
+  // Mốc hoạt động mới cho phiên vừa đăng nhập (middleware cập nhật tiếp ở mỗi yêu cầu).
+  (await cookies()).delete(LAST_SEEN_COOKIE);
   const next = parsed.data.next;
   return { redirectTo: isInternalPath(next) && next !== "/" ? next : "/tong-quan" };
 }
@@ -76,5 +80,14 @@ export async function setNewPassword(_prev: ResetState, formData: FormData): Pro
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  (await cookies()).delete(LAST_SEEN_COOKIE);
   redirect("/login");
+}
+
+/** Hết thời gian không thao tác: chỉ đăng xuất thiết bị này (các thiết bị khác giữ nguyên). */
+export async function idleLogout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  (await cookies()).delete(LAST_SEEN_COOKIE);
+  redirect("/login?ly-do=het-phien");
 }

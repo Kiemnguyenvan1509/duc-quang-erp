@@ -7,7 +7,29 @@ import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 import type { NavItem } from "@/lib/navigation";
 import { logout } from "@/app/(auth)/actions";
+import { IdleLogout } from "./idle-logout";
 import { NotificationBell, type NotificationItem } from "./notification-bell";
+
+/** Mục "Hồ sơ cá nhân" — không thuộc phân hệ nào, ai đăng nhập cũng có. */
+const PROFILE = { href: "/tai-khoan", label: "Hồ sơ cá nhân", icon: "account_circle", description: "Thông tin cá nhân và đổi mật khẩu" };
+
+function NavLink({ href, icon, label, active }: { href: string; icon: string; label: string; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-2 px-2 py-2 rounded transition-colors border-l-2",
+        active
+          ? "bg-charcoal-2 text-gold font-semibold border-gold"
+          : "text-nav-muted border-transparent hover:bg-charcoal-2 hover:text-white",
+      )}
+    >
+      <Icon name={icon} className="text-[18px]" />
+      <span className="truncate">{label}</span>
+    </Link>
+  );
+}
 
 interface ShellUser {
   fullName: string;
@@ -31,19 +53,21 @@ export function AppShell({
   useEffect(() => setOpen(false), [pathname]);
 
   const current = nav.find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`));
+  const onProfile = pathname === PROFILE.href || pathname.startsWith(`${PROFILE.href}/`);
   const pageLabel = current?.label ?? (
-    pathname.startsWith("/tai-khoan") ? "Tài khoản của tôi"
+    onProfile ? PROFILE.label
     : pathname.startsWith("/tim-kiem") ? "Tìm kiếm"
     : undefined
   );
   const pageDesc = current?.description ?? (
-    pathname.startsWith("/tai-khoan") ? "Thông tin cá nhân và đổi mật khẩu"
+    onProfile ? PROFILE.description
     : pathname.startsWith("/tim-kiem") ? "Tìm nhanh toàn hệ thống"
     : undefined
   );
 
   return (
     <div className="min-h-screen">
+      <IdleLogout />
       {/* Lớp phủ khi mở menu trên mobile */}
       {open && (
         <button
@@ -68,29 +92,16 @@ export function AppShell({
         </div>
 
         <nav className="flex-1 overflow-y-auto px-1 py-2 space-y-0.5">
-          {nav.map((item) => {
-            const active = current?.href === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2 px-2 py-2 rounded transition-colors border-l-2",
-                  active
-                    ? "bg-charcoal-2 text-gold font-semibold border-gold"
-                    : "text-nav-muted border-transparent hover:bg-charcoal-2 hover:text-white",
-                )}
-              >
-                <Icon name={item.icon} className="text-[18px]" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+          {nav.map((item) => (
+            <NavLink key={item.href} href={item.href} icon={item.icon} label={item.label} active={current?.href === item.href} />
+          ))}
+          {/* Mọi vai trò đều có: thông tin cá nhân + đổi mật khẩu */}
+          <div className="mx-2 my-2 border-t border-charcoal-2" />
+          <NavLink href={PROFILE.href} icon={PROFILE.icon} label={PROFILE.label} active={onProfile} />
         </nav>
 
         <div className="p-2 border-t border-charcoal-2 bg-charcoal-3 flex items-center justify-between gap-1">
-          <Link href="/tai-khoan" title="Tài khoản của tôi · đổi mật khẩu" onClick={() => setOpen(false)}
+          <Link href={PROFILE.href} title="Hồ sơ cá nhân · đổi mật khẩu" onClick={() => setOpen(false)}
             className="flex items-center gap-2 min-w-0 rounded p-1 -m-1 hover:bg-charcoal-2">
             <span className="grid place-items-center size-8 shrink-0 rounded-full bg-charcoal-2 text-gold text-[12px] font-semibold">
               {user.initials}

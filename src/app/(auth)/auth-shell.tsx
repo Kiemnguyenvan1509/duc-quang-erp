@@ -33,11 +33,15 @@ export function AuthShell({ title, description, children }: { title: string; des
 }
 
 /** Thông báo nhỏ trên form xác thực. */
-export function AuthNotice({ tone, children }: { tone: "success" | "danger"; children: React.ReactNode }) {
+const NOTICE_TONE = {
+  danger: "text-danger-ink bg-danger/8 border-danger/20",
+  warning: "text-warning-ink bg-warning/10 border-warning/30",
+  success: "text-success-ink bg-success/8 border-success/20",
+} as const;
+
+export function AuthNotice({ tone, children }: { tone: keyof typeof NOTICE_TONE; children: React.ReactNode }) {
   return (
-    <p role={tone === "danger" ? "alert" : "status"} className={tone === "danger"
-      ? "mb-4 text-[13px] text-danger-ink bg-danger/8 border border-danger/20 rounded px-3 py-2"
-      : "mb-4 text-[13px] text-success-ink bg-success/8 border border-success/20 rounded px-3 py-2"}>
+    <p role={tone === "danger" ? "alert" : "status"} className={`mb-4 text-[13px] border rounded px-3 py-2 ${NOTICE_TONE[tone]}`}>
       {children}
     </p>
   );

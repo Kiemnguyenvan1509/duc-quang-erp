@@ -6,14 +6,14 @@ import { InfoList } from "@/components/ui/misc";
 import { changeOwnPassword } from "@/features/account/actions";
 import { requireUser } from "@/lib/auth/current-user";
 
-export const metadata: Metadata = { title: "Tài khoản của tôi" };
+export const metadata: Metadata = { title: "Hồ sơ cá nhân" };
 
 export default async function MyAccountPage() {
   const user = await requireUser();
   return (
     <div className="space-y-4 max-w-3xl">
       <Card>
-        <CardHeader title="Tài khoản của tôi" description="Họ tên, phòng ban, vai trò do Quản trị hệ thống cập nhật." />
+        <CardHeader title="Hồ sơ cá nhân" description="Họ tên, phòng ban, vai trò do Quản trị hệ thống cập nhật." />
         <div className="p-5">
           <InfoList items={[
             { label: "Họ và tên", value: user.fullName },
@@ -25,7 +25,7 @@ export default async function MyAccountPage() {
         </div>
       </Card>
       <Card>
-        <CardHeader title="Đổi mật khẩu" description="Nên đổi ngay mật khẩu tạm do Quản trị cấp. Tối thiểu 8 ký tự." />
+        <CardHeader title="Đổi mật khẩu" description="Nên đổi ngay mật khẩu tạm do Quản trị cấp. Tối thiểu 8 ký tự. Đổi xong, mọi thiết bị (kể cả máy này) sẽ được đăng xuất — đăng nhập lại bằng mật khẩu mới." />
         <ActionForm action={changeOwnPassword} resetOnSuccess className="p-5 space-y-4 max-w-md">
           <TextField name="current" label="Mật khẩu hiện tại" type="password" required autoComplete="current-password" />
           <TextField name="next" label="Mật khẩu mới" type="password" required minLength={8} autoComplete="new-password" />
