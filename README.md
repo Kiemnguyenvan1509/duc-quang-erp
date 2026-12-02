@@ -142,3 +142,12 @@ Project cloud dùng để thử nghiệm (không phải production) có thể d�
 - RLS trong database là lớp bảo vệ chính; giao diện chỉ ẩn/hiện menu và nút.
 - Hàm SQL: `has_permission(module, action)`, `permission_scope(...)`, `can_access(module, action, owner, assignee, department)`.
 - Bảng nghiệp vụ mới: bật RLS, dùng `can_access` trong policy, gọi `select public.enable_audit('public.<bảng>')`.
+
+## Triển khai trên VPS
+
+- Web: `https://qlda.thangmayducquangvt.com` (PM2 `ducquang-erp`, cổng 3200 nội bộ, thư mục `/www/wwwroot/ducquang-erp`).
+- Supabase tự cài trên VPS, API công khai: `https://api.thangmayducquangvt.com` (chỉ mở `/auth|rest|storage|realtime|graphql/v1`).
+- Push lên nhánh `main` → aaPanel WebHook chạy `/www/wwwroot/ducquang-erp-deploy.sh`: kéo code, cài thư viện khi
+  `package-lock.json` đổi, **chạy migration mới** trong `supabase/migrations`, build, `pm2 reload`.
+  Lỗi ở bước nào thì web vẫn chạy bản cũ. Nhật ký: `/www/wwwroot/ducquang-erp-deploy.log`.
+- Đổi `.env` trên VPS (biến `NEXT_PUBLIC_*`) thì phải build lại mới có hiệu lực.
