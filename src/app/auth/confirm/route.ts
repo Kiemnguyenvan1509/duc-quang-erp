@@ -24,5 +24,7 @@ export async function GET(req: NextRequest) {
       ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
       : { error: new Error("missing") };
 
-  return NextResponse.redirect(new URL(error ? "/login?error=link" : next, url.origin));
+  // Sau reverse proxy url.origin là host nội bộ (localhost:3200) → ưu tiên tên miền thật.
+  const origin = process.env.NEXT_PUBLIC_APP_URL || url.origin;
+  return NextResponse.redirect(new URL(error ? "/login?error=link" : next, origin));
 }

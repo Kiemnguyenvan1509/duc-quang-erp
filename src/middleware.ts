@@ -32,18 +32,27 @@ export async function middleware(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
 
   if (!user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    const url = redirectUrl(request, "/login");
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
   if (user && path === "/login") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/tong-quan";
-    url.search = "";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(redirectUrl(request, "/tong-quan"));
   }
   return response;
+}
+
+/**
+ * URL chuyển hướng tuyệt đối. Chạy sau reverse proxy (nginx), `request.nextUrl` mang host nội bộ
+ * (vd localhost:3200) → dùng NEXT_PUBLIC_APP_URL (tên miền thật) khi có.
+ */
+function redirectUrl(request: NextRequest, pathname: string): URL {
+  const base = process.env.NEXT_PUBLIC_APP_URL;
+  if (base) return new URL(pathname, base);
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = "";
+  return url;
 }
 
 export const config = {
