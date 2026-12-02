@@ -12,7 +12,8 @@ const loginSchema = z.object({
   next: z.string().optional(),
 });
 
-export type LoginState = { error?: string };
+/** `redirectTo`: đăng nhập thành công → trình duyệt tự tải trang này (xem login-form.tsx). */
+export type LoginState = { error?: string; redirectTo?: string };
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
@@ -31,9 +32,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "Tài khoản đang bị tạm khóa. Liên hệ quản trị hệ thống." };
   }
 
-  // Chỉ cho phép chuyển hướng nội bộ
+  // Không redirect() ngay trong server action: cookie phiên vừa tạo + chuỗi chuyển hướng (/ → /tong-quan)
+  // làm Next trả phản hồi trình duyệt không đọc được ("An unexpected response was received from the server").
+  // Trả đích về cho form, trình duyệt tải hẳn trang mới với cookie đã lưu. Chỉ cho phép đường dẫn nội bộ.
   const next = parsed.data.next;
-  redirect(isInternalPath(next) ? next : "/tong-quan");
+  return { redirectTo: isInternalPath(next) && next !== "/" ? next : "/tong-quan" };
 }
 
 export type ResetState = { ok?: boolean; error?: string };
